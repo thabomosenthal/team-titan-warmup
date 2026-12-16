@@ -18,7 +18,7 @@ env/
 *.db-wal
 *.db-shm
 
-# Secrets & environment variables (critical for a public repo)
+# Secrets & environment variables (critical for a public repo) 
 .env
 .env.*
 !.env.example
