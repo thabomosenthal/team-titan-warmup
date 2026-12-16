@@ -46,6 +46,24 @@ def init_session_state() -> None:
   if "user" not in st.session_state:
     st.session_state.user = None
 
+  # TODO: Remove mock_lists and mock_items once backend services are wired in
+  if "mock_lists" not in st.session_state:
+    st.session_state.mock_lists = [
+        {"id": 1, "name": "Groceries"},
+        {"id": 2, "name": "Sprint Tasks"},
+    ]
+  if "mock_items" not in st.session_state:
+    st.session_state.mock_items = [
+        {"id": 101, "list_id": 1, "text": "Milk & Eggs", "is_done": False},
+        {"id": 102, "list_id": 1, "text": "Bread", "is_done": True},
+        {
+            "id": 103,
+            "list_id": 2,
+            "text": "Review backend PR",
+            "is_done": False,
+        },
+    ]
+
   # Restore user from signed URL token after a browser refresh
   if st.session_state.user is None and "session" in st.query_params:
     user_id = _verify_token(st.query_params["session"])
