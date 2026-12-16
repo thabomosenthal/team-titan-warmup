@@ -1,8 +1,11 @@
 import streamlit as st
+# UI features
 from src.features.auth.auth_ui import render_auth_page, render_logout_button
 from src.features.items.items_ui import render_items_view
 from src.features.lists.lists_ui import render_lists_sidebar
+# Utils
 from src.utils.session import init_session_state
+
 
 st.set_page_config(page_title="Team Titan To-Do", page_icon="✅", layout="centered")
 init_session_state()
