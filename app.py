@@ -1,4 +1,19 @@
-
 import streamlit as st
+from src.features.auth.auth_ui import render_auth_page, render_logout_button
+from src.features.items.items_ui import render_items_view
+from src.features.lists.lists_ui import render_lists_sidebar
+from src.utils.session import init_session_state
 
-st.snow()
+st.set_page_config(page_title="Team Titan To-Do", page_icon="✅", layout="centered")
+init_session_state()
+
+if st.session_state.user is None:
+  render_auth_page()
+  st.stop()
+
+st.sidebar.caption(f"Signed in as **{st.session_state.user['email']}**")
+render_lists_sidebar()
+st.sidebar.divider()
+render_logout_button()
+
+render_items_view()
