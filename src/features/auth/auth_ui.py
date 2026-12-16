@@ -41,7 +41,7 @@ def render_auth_page() -> None:
         if not new_email.strip() or not new_password.strip():
           st.error("All fields are required to sign up.")
         else:
-          st.session_state.user = res["data"]
+          # st.session_state.user = res["data"]
           # TODO: Replace the following line with the above commented-out code when backend services are wired in
           st.session_state.user = {"id": 1, "email": new_email.strip()}
           st.rerun()
