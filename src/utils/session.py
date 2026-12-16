@@ -5,7 +5,7 @@ def init_session_state() -> None:
   defaults = {
       "user": None,  # Dict: {"id": 1, "email": "judge@example.com"}
       "active_list_id": None,
-      # Temporary mock data until backend services are wired in:
+      # TODO: remove the following temporary mock data until backend services are wired in:
       "mock_lists": [
           {"id": 1, "name": "Groceries"},
           {"id": 2, "name": "Sprint Tasks"},
