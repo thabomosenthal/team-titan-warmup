@@ -26,7 +26,7 @@ A multi-user to-do list web application built with **Python**, **Streamlit**, an
 * **Frontend & App Runtime:** Python, Streamlit
 * **Database:** SQLite (`sqlite3` with row-level `user_id` ownership checks)
 * **Security:** `bcrypt` password hashing
-* **Hosting:** `<Platform Name>` with persistent storage for the SQLite database
+* **Hosting:** `Streamlit Community Cloud` with persistent storage for the SQLite database
 
 ---
 
