@@ -6,7 +6,7 @@ A multi-user to-do list web application built with **Python**, **Streamlit**, an
 
 ## Live Deployment
 
-* **Live URL:** `https://<deployed-app-url>`
+* **Live URL:** [https://team-titan-warmup.streamlit.app/](https://team-titan-warmup.streamlit.app/)
 * **Judge Test Account:**
   * **Email / Username:** `judge@example.com`
   * **Password:** `TitanJudge2026!` *(pre-seeded with sample lists and open/completed items)*
