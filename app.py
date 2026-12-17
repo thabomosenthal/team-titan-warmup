@@ -1,3 +1,7 @@
+from dotenv import load_dotenv
+
+load_dotenv()  # Loads .env into os.environ locally; no-op on Streamlit Cloud
+
 import streamlit as st
 # UI features
 from src.features.auth.auth_ui import render_auth_page, render_logout_button

@@ -6,7 +6,17 @@ import streamlit as st
 # TODO: uncomment next import line when backend services are wired in
 # from src.features.auth.auth_service import get_user_by_id
 
-_SECRET = os.getenv("SESSION_SECRET", "dev-secret-change-in-prod").encode()
+def _get_session_secret() -> bytes:
+  secret = os.getenv("SESSION_SECRET")
+  if not secret:
+    try:
+      secret = st.secrets["SESSION_SECRET"]
+    except (FileNotFoundError, KeyError):
+      secret = "dev-secret-change-in-prod"
+  return secret.encode()
+
+
+_SECRET = _get_session_secret()
 
 
 def _sign_user_id(user_id: int) -> str:
