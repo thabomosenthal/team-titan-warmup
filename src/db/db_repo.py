@@ -96,7 +96,7 @@ class Database(DatabaseManager):
                 "ok": True,
                 "data": {"id": user_dict["id"], "email": user_dict["email"]},
             }
-        except Exception:
+        except sqlite3.Error:
             return {"ok": False, "error": "An error occurred on the server."}
 
     def get_lists(self, user_id: str | int) -> dict:
@@ -107,7 +107,7 @@ class Database(DatabaseManager):
             lists = self.fetch_all(query, (user_id,))
             all_lists = [{"id": row["id"], "name": row["name"]} for row in lists]
             return {"ok": True, "data": all_lists}
-        except Exception:
+        except sqlite3.Error:
             return {"ok": False, "error": "An error occurred on the server."}
 
     def create_list(self, user_id: str | int, name: str) -> dict:
@@ -144,7 +144,7 @@ class Database(DatabaseManager):
         try:
             self.execute_query(query, (user_id, list_id))
             return {"ok": True, "data": None}
-        except Exception:
+        except sqlite3.Error:
             return {"ok": False, "error": "Unable to delete list."}
 
     def get_items(self, user_id: int, list_id: int) -> dict:
@@ -167,7 +167,7 @@ class Database(DatabaseManager):
                 for row in rows
             ]
             return {"ok": True, "data": all_items}
-        except Exception:
+        except sqlite3.Error:
             return {"ok": False, "error": "An error occurred on the server."}
 
     def create_item(self, user_id: int, list_id: int, text: str) -> dict:
@@ -247,5 +247,5 @@ class Database(DatabaseManager):
         try:
             self.execute_query(query, (item_id, user_id))
             return {"ok": True, "data": None}
-        except Exception:
+        except sqlite3.Error:
             return {"ok": False, "error": "Unable to delete item."}
