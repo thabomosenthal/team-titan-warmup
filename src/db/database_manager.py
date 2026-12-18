@@ -72,19 +72,11 @@ class DatabaseManager:
 
     def stream_rows(self, query: str, params: tuple = ()):
         """Yield rows one by one (Memory efficient version of fetch_all)."""
-        # 1. Open the connection
-        conn = self._get_connection()
-        try:
+        with self._get_connection() as conn:
             cursor = conn.cursor()
             cursor.execute(query, params)
-
-            # 2. Yield one dictionary at a time
             for row in cursor:
                 yield dict(row)
-
-        finally:
-            # 3. Only close the connection AFTER the loop is completely done
-            conn.close()
 
     def fetch_one(self, query: str, params: tuple = ()) -> dict | None:
         """Fetch a single row from a SELECT query."""
