@@ -5,10 +5,6 @@ from pathlib import Path
 import sqlite3
 import tempfile
 
-
-DB_PATH = Path(__file__).resolve() / "database/todo.py"
-print(DB_PATH)
-
 class Database(DatabaseManager):
     def __init__(self, *args):
         super().__init__(*args)
