@@ -12,8 +12,8 @@ class Database(DatabaseManager):
         self.create_tables()
 
     def create_tables(self):
-        """Creates the defailt database tables"""
-        
+        """Creates the default database tables"""
+
         users_table_script = """
             CREATE TABLE IF NOT EXISTS users  (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
