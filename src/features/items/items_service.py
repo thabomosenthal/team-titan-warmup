@@ -1,0 +1,15 @@
+from src.db.db_repo import Database, DB_PATH
+
+db = Database(DB_PATH)
+
+def get_items(user_id: int, list_id: int) -> dict:
+    return db.get_items(user_id, list_id)
+
+def create_item(user_id: int, list_id: int, text: str) -> dict:
+    return db.create_item(user_id, list_id, text)
+
+def toggle_item(user_id: int, item_id: int, is_done: bool) -> dict:
+    return db.toggle_item(user_id, item_id, is_done)
+
+def delete_item(user_id: int, item_id: int) -> dict:
+    return db.delete_item(user_id, item_id)

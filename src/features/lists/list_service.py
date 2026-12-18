@@ -1,0 +1,15 @@
+from src.db.db_repo import Database, DB_PATH
+
+db = Database(DB_PATH)
+
+def get_lists(user_id: int) -> dict:
+    return db.get_lists(user_id)
+
+def create_list(user_id: int, name: str) -> dict:
+    return db.create_list(user_id, name)
+
+def rename_list(user_id: int, list_id: int, name: str) -> dict:
+    return db.rename_list(user_id, list_id, name)
+
+def delete_list(user_id: int, list_id: int) -> dict:
+    return delete_list(user_id, list_id)
