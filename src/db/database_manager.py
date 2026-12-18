@@ -30,18 +30,18 @@ class DatabaseManager:
                 try:
                     conn.rollback()
                 except sqlite3.Error:
-                    logging.exception("Database rollback failed for %s", self.db_name)
+                    logger.exception("Database rollback failed for %s", self.db_name)
             logger.warning(
                 "Database integrity constraint failed for %s: %s", self.db_name, e
             )
             raise
-        except Exception as e:
+        except Exception:
             if conn is not None:
                 try:
                     conn.rollback()
                 except sqlite3.Error:
-                    logging.exception("Database rollback failed for %s", self.db_name)
-            logging.exception("Database operation failed for %s: %s", self.db_name, e)
+                    logger.exception("Database rollback failed for %s", self.db_name)
+            logger.exception("Database operation failed for %s", self.db_name)
             raise
         finally:
             if conn is not None:
@@ -52,14 +52,14 @@ class DatabaseManager:
         with self._get_connection() as conn:
             cursor = conn.cursor()
             cursor.executescript(script)
-            logging.info("Script executed successfully.")
+            logger.info("Script executed successfully.")
 
     def execute_query(self, query: str, params: tuple = ()) -> int | None:
         """Execute a write query and return its inserted row ID, if available."""
         with self._get_connection() as conn:
             cursor = conn.cursor()
             cursor.execute(query, params)
-            logging.info(f"Query executed successfully: {query[:50]}...")
+            logger.info("Query executed successfully: %s...", query[:50])
             return cursor.lastrowid
 
     def fetch_all(self, query: str, params: tuple = ()) -> list:
