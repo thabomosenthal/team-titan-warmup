@@ -1,41 +1,56 @@
 import streamlit as st
-
-from src.features.auth.auth_service import login_user, register_user
 from src.utils.session import clear_login, persist_login
+
+# TODO: uncomment next import line when backend services is wired in
+# from src.features.auth.auth_service import signup_user, verify_login
 
 
 def render_auth_page() -> None:
-    st.title("Team Titan To-Do")
-    login_tab, signup_tab = st.tabs(["Log In", "Sign Up"])
+  st.title("Team Titan To-Do")
+  login_tab, signup_tab = st.tabs(["Log In", "Sign Up"])
 
-    with login_tab, st.form("login_form"):
-        email = st.text_input("Email or Username")
-        password = st.text_input("Password", type="password")
-        submitted = st.form_submit_button("Log In", use_container_width=True)
+  with login_tab:
+    with st.form("login_form"):
+      email = st.text_input("Email or Username")
+      password = st.text_input("Password", type="password")
+      submitted = st.form_submit_button("Log In", use_container_width=True)
 
-        if submitted:
-            res = login_user(email, password)
-            if not res["ok"]:
-                st.error(res["error"] or "Invalid login credentials.")
-            else:
-                persist_login(res["data"])
-                st.rerun()
+      if submitted:
+        # res = verify_login(email, password)
+        # if not res["ok"]:
+        #   st.error(res["error"] or "Invalid login credentials.")
+        # TODO: Replace the following block with the above commented-out code when backend services are wired in
+        if not email.strip() or not password.strip():
+          st.error("Please enter both your email/username and password.")
+        else:
+          # persist_login(res["data"])
+          # TODO: Replace the following line with the above commented-out code when backend services are wired in
+          persist_login({"id": 1, "email": email.strip()})
+          st.rerun()
 
-    with signup_tab, st.form("signup_form"):
-        new_email = st.text_input("Email or Username")
-        new_password = st.text_input("Password", type="password")
-        submitted = st.form_submit_button("Create Account", use_container_width=True)
+  with signup_tab:
+    with st.form("signup_form"):
+      new_email = st.text_input("Email or Username")
+      new_password = st.text_input("Password", type="password")
+      submitted = st.form_submit_button(
+          "Create Account", use_container_width=True
+      )
 
-        if submitted:
-            res = register_user(new_email, new_password)
-            if not res["ok"]:
-                st.error(res["error"] or "Unable to create account.")
-            else:
-                persist_login(res["data"])
-                st.rerun()
+      if submitted:
+        # res = signup_user(new_email, new_password)
+        # if not res["ok"]:
+        #   st.error(res["error"] or "Unable to create account.")
+        # TODO: Replace the following block with the above commented-out code when backend services are wired in
+        if not new_email.strip() or not new_password.strip():
+          st.error("All fields are required to sign up.")
+        else:
+          # persist_login(res["data"])
+          # TODO: Replace the following line with the above commented-out code when backend services are wired in
+          persist_login({"id": 1, "email": new_email.strip()})
+          st.rerun()
 
 
 def render_logout_button() -> None:
-    if st.sidebar.button("Log Out", use_container_width=True):
-        clear_login()
-        st.rerun()
+  if st.sidebar.button("Log Out", use_container_width=True):
+    clear_login()
+    st.rerun()
