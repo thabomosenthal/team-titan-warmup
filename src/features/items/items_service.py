@@ -1,6 +1,8 @@
-from src.db.db_repo import Database, DB_PATH
+from src.db.db_repo import Database
+from src.db.connection import get_db_path, init_db
 
-db = Database(DB_PATH)
+db_path = get_db_path()
+db = Database(db_path)
 
 def get_items(user_id: int, list_id: int) -> dict:
     return db.get_items(user_id, list_id)
