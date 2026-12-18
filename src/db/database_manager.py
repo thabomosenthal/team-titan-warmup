@@ -1,12 +1,13 @@
+import logging
 import sqlite3
 from contextlib import contextmanager
 
-import logging
 logger = logging.getLogger(__name__)
+
 
 class DatabaseManager:
     """A clean, robust database manager for SQLite3 in Python."""
-    
+
     def __init__(self, db_name: str):
         self.db_name = db_name
 
@@ -30,7 +31,9 @@ class DatabaseManager:
                     conn.rollback()
                 except sqlite3.Error:
                     logging.exception("Database rollback failed for %s", self.db_name)
-            logger.warning("Database integrity constraint failed for %s: %s", self.db_name, e)
+            logger.warning(
+                "Database integrity constraint failed for %s: %s", self.db_name, e
+            )
             raise
         except Exception as e:
             if conn is not None:
@@ -70,15 +73,15 @@ class DatabaseManager:
     def stream_rows(self, query: str, params: tuple = ()):
         """Yield rows one by one (Memory efficient version of fetch_all)."""
         # 1. Open the connection
-        conn = self._get_connection() 
+        conn = self._get_connection()
         try:
             cursor = conn.cursor()
             cursor.execute(query, params)
-            
+
             # 2. Yield one dictionary at a time
             for row in cursor:
                 yield dict(row)
-                
+
         finally:
             # 3. Only close the connection AFTER the loop is completely done
             conn.close()

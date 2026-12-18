@@ -1,10 +1,12 @@
 import os
 from pathlib import Path
 
+
 def get_db_path() -> Path:
     db_path = Path(os.getenv("DATABASE_PATH") or "data/todo.db")
     db_path.parent.mkdir(parents=True, exist_ok=True)
     return db_path
+
 
 def init_db():
     """Initializes the database by creating the necessary tables."""

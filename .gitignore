@@ -27,4 +27,8 @@ env/
 # OS & editor clutter
 .DS_Store
 Thumbs.db
-.vscode/*
+.vscode
+
+
+# 
+.agents/
