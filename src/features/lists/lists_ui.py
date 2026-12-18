@@ -1,12 +1,16 @@
 import streamlit as st
 
+from src.db.connection import get_db_path
 from src.features.items.item_service import get_items
 from src.features.lists.list_service import create_list, get_lists
+
+db_path = get_db_path()  # For debugging only, remove in production
 
 
 def render_lists_sidebar() -> None:
     user_id = st.session_state.user["id"]
     st.sidebar.header("My Lists")
+    st.sidebar.caption(f"DEBUG user={st.session_state.user!r} | db={db_path}")
 
     # Create new list
     with st.sidebar.form("create_list_form", clear_on_submit=True):
