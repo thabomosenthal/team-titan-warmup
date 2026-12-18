@@ -1,7 +1,5 @@
 import sqlite3
 
-# import tempfile   # imported but unused
-# from pathlib import Path    # imported but unused
 from src.db.database_manager import DatabaseManager
 from src.utils.security import hash_password, verify_password
 
@@ -9,18 +7,17 @@ from src.utils.security import hash_password, verify_password
 class Database(DatabaseManager):
     def __init__(self, *args):
         super().__init__(*args)
-
         self.create_tables()
 
     def create_tables(self):
-        """Creates the default database tables"""
+        """Creates the default database tables."""
 
         users_table_script = """
-            CREATE TABLE IF NOT EXISTS users  (
+            CREATE TABLE IF NOT EXISTS users (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 email TEXT NOT NULL UNIQUE,
                 password_hash TEXT NOT NULL,
-                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP 
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
             );
         """
         self.execute_script(users_table_script)
@@ -29,8 +26,9 @@ class Database(DatabaseManager):
             CREATE TABLE IF NOT EXISTS lists (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 user_id INTEGER NOT NULL,
-                name TEXT NOT NULL UNIQUE,
+                name TEXT NOT NULL,
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                UNIQUE(user_id, name),
                 FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
             );
         """
@@ -49,181 +47,205 @@ class Database(DatabaseManager):
         self.execute_script(items_table_script)
 
     def create_user(self, email: str, password: str) -> dict:
-        """Used with register_user"""
+        """Used with register_user."""
         query = """
             INSERT INTO users (email, password_hash) VALUES (?, ?)
         """
-        email = email.strip()
-        if not email:
-            return {'ok': False, 'error': 'Email cannot be empty'}
+        email = email.strip().lower()
+        if not email or not password:
+            return {"ok": False, "error": "Email and password are required."}
         password_hash = hash_password(password)
         try:
-            row_id = self.execute_query(query, (email, password_hash,))
-
-            return {'ok': True, 'data': {'id': row_id, 'email': email}}
+            row_id = self.execute_query(query, (email, password_hash))
+            return {"ok": True, "data": {"id": row_id, "email": email}}
         except sqlite3.IntegrityError:
-            return {'ok': False, 'error': 'Email already exists'}
+            return {"ok": False, "error": "Email already exists."}
 
     def get_user(self, email: str, password: str) -> dict:
-        """used with login user"""
+        """Used with login_user."""
+        email = email.strip().lower()
+        if not email or not password:
+            return {"ok": False, "error": "Email and password are required."}
+
         pending_query = """
-            SELECT * FROM users WHERE email==?
+            SELECT id, email, password_hash FROM users WHERE email = ?
         """
-        param = (email,)
-        users = self.fetch_all(pending_query, param)
-        
+        users = self.fetch_all(pending_query, (email,))
+
         for user_dict in users:
             try:
-                if user_dict['email'] == email and verify_password(password, user_dict['password_hash']):
+                if verify_password(password, user_dict["password_hash"]):
                     return {
-                        'ok': True, 'data': {'id': user_dict['id'], 'email': user_dict['email']}
+                        "ok": True,
+                        "data": {"id": user_dict["id"], "email": user_dict["email"]},
                     }
             except (KeyError, TypeError):
-                return {'ok': False, 'error': 'An error occured on the server'}
-        return {'ok': False, 'error': 'Invalid email or password'}
+                return {"ok": False, "error": "An error occurred on the server."}
+        return {"ok": False, "error": "Invalid email or password."}
 
-    def get_user_by_id(self, id: str|int) -> dict:
-        """used with get user by id"""
+    def get_user_by_id(self, id: str | int) -> dict:
+        """Used with get_user_by_id."""
         pending_query = """
-            SELECT * FROM users WHERE id==?
+            SELECT id, email FROM users WHERE id = ?
         """
-        param = (id,)
-        users = self.fetch_all(pending_query, param)
-        
         try:
-            for user_dict in users:
-                return {
-                    'ok': True, 'data': {'id': user_dict['id'], 'email': user_dict['email']}
-                }
+            user_dict = self.fetch_one(pending_query, (id,))
+            if not user_dict:
+                return {"ok": False, "error": "User not found."}
+            return {
+                "ok": True,
+                "data": {"id": user_dict["id"], "email": user_dict["email"]},
+            }
         except Exception:
-                return {'ok': False, 'error': 'An error occured on the server'}
-        return {'ok': False, 'error': 'User not found'}
+            return {"ok": False, "error": "An error occurred on the server."}
 
-    def get_lists(self, user_id: str|int) -> dict:
-        """used with login user"""
-        pending_query = """
-            SELECT * FROM lists WHERE user_id==?
+    def get_lists(self, user_id: str | int) -> dict:
+        query = """
+            SELECT id, name FROM lists WHERE user_id = ? ORDER BY id ASC
         """
-        param = (user_id,)
-        lists = self.fetch_all(pending_query, param)
-        
-        all_lists = []
         try:
-            for lists_dict in lists:
-                _temp_dict = {'id': lists_dict['id'], 'name': lists_dict['name']}
-                all_lists.append(_temp_dict)
+            lists = self.fetch_all(query, (user_id,))
+            all_lists = [{"id": row["id"], "name": row["name"]} for row in lists]
+            return {"ok": True, "data": all_lists}
         except Exception:
-            return {'ok': False, 'error': 'An error occured on the server'}
+            return {"ok": False, "error": "An error occurred on the server."}
 
-        return {'ok': True, 'data': all_lists}
-
-    def create_list(self, user_id: str|int, name: str) -> dict:
+    def create_list(self, user_id: str | int, name: str) -> dict:
         query = """
             INSERT INTO lists (user_id, name) VALUES (?, ?)
         """
         name = name.strip()
         if not name:
-            return {'ok': False, 'error': 'name cannot be empty'}
+            return {"ok": False, "error": "List name cannot be empty."}
 
         try:
-            row_id = self.execute_query(query, (user_id, name,))
-
-            return {'ok': True, 'data': {'id': row_id, 'name': name}}
+            row_id = self.execute_query(query, (user_id, name))
+            return {"ok": True, "data": {"id": row_id, "name": name}}
         except sqlite3.IntegrityError:
-            return {'ok': False, 'error': 'List already exists'}
+            return {"ok": False, "error": "A list with that name already exists."}
 
-    def rename_list(self, user_id: str|int, list_id: str|int, name: str) -> dict:
+    def rename_list(self, user_id: str | int, list_id: str | int, name: str) -> dict:
         query = """
-            UPDATE lists SET name=? WHERE user_id=? and id=?
+            UPDATE lists SET name = ? WHERE user_id = ? AND id = ?
         """
         name = name.strip()
         if not name:
-            return {'ok': False, 'error': 'Name cannot be empty'}
+            return {"ok": False, "error": "List name cannot be empty."}
         try:
-            self.execute_query(query, (name, user_id, list_id,))
-
-            return {'ok': True, 'data': {'id': list_id, 'name': name}}
+            self.execute_query(query, (name, user_id, list_id))
+            return {"ok": True, "data": {"id": list_id, "name": name}}
         except sqlite3.IntegrityError:
-            return {'ok': False, 'error': 'Unable to rename the list'}
+            return {"ok": False, "error": "A list with that name already exists."}
 
-    def delete_list(self, user_id: str|int, list_id: str|int) -> dict:
+    def delete_list(self, user_id: str | int, list_id: str | int) -> dict:
         query = """
-            DELETE FROM lists WHERE user_id=? and id=?
+            DELETE FROM lists WHERE user_id = ? AND id = ?
         """
         try:
-            self.execute_query(query, (user_id, list_id,))
-            return {'ok': True, 'data': None}
+            self.execute_query(query, (user_id, list_id))
+            return {"ok": True, "data": None}
         except Exception:
-            return {'ok': False, 'error': 'Unable to delete list'}
+            return {"ok": False, "error": "Unable to delete list."}
 
-    def get_items(self, user_id, list_id: int) -> dict: 
+    def get_items(self, user_id: int, list_id: int) -> dict:
         query = """
-            SELECT items.*, lists.name
+            SELECT items.id, items.list_id, items.text, items.is_done
             FROM items
             JOIN lists ON lists.id = items.list_id
-            WHERE lists.user_id=? AND items.list_id=?
+            WHERE lists.user_id = ? AND items.list_id = ?
+            ORDER BY items.id ASC
         """
-        param = (user_id, list_id,)
-        lists = self.fetch_all(query, param)
-        
-        all_lists = []
         try:
-            for lists_dict in lists:
-                _temp_dict = {'id': lists_dict['id'], 'list_id': lists_dict['name'], 'text': lists_dict['text'], 'is_done': lists_dict['is_done']}
-                all_lists.append(_temp_dict)
+            rows = self.fetch_all(query, (user_id, list_id))
+            all_items = [
+                {
+                    "id": row["id"],
+                    "list_id": row["list_id"],
+                    "text": row["text"],
+                    "is_done": bool(row["is_done"]),
+                }
+                for row in rows
+            ]
+            return {"ok": True, "data": all_items}
         except Exception:
-            return {'ok': False, 'error': 'An error occured on the server'}
+            return {"ok": False, "error": "An error occurred on the server."}
 
-        return {'ok': True, 'data': all_lists}
-    
     def create_item(self, user_id: int, list_id: int, text: str) -> dict:
         query = """
             INSERT INTO items (list_id, text)
             SELECT id, ?
             FROM lists
-            WHERE id=? AND user_id=?
+            WHERE id = ? AND user_id = ?
         """
         text = text.strip()
         if not text:
-            return {'ok': False, 'error': 'Text cannot be empty'}
+            return {"ok": False, "error": "Text cannot be empty."}
 
         try:
             row_id = self.execute_query(query, (text, list_id, user_id))
             if not row_id:
-                return {'ok': False, 'error': 'List not found or does not belong to user'}
-            return {'ok': True, 'data': {'id': row_id, 'list_id': list_id, 'text': text, 'is_done': 0}}
+                return {
+                    "ok": False,
+                    "error": "List not found or does not belong to user.",
+                }
+            return {
+                "ok": True,
+                "data": {
+                    "id": row_id,
+                    "list_id": list_id,
+                    "text": text,
+                    "is_done": False,
+                },
+            }
         except sqlite3.IntegrityError:
-            return {'ok': False, 'error': 'Unable to create item'}
+            return {"ok": False, "error": "Unable to create item."}
 
     def toggle_item(self, user_id: int, item_id: int, is_done: bool) -> dict:
         query = """
             UPDATE items
-            SET is_done=?
-            WHERE id=?
+            SET is_done = ?
+            WHERE id = ?
               AND EXISTS (
                   SELECT 1 FROM lists
-                  WHERE lists.id=items.list_id AND lists.user_id=?
+                  WHERE lists.id = items.list_id AND lists.user_id = ?
               )
         """
         try:
-            row_id = self.execute_query(query, (is_done, item_id, user_id))
-
-            return {'ok': True, 'data': {'id': row_id, 'is_done': is_done}}
+            self.execute_query(query, (int(is_done), item_id, user_id))
+            return {"ok": True, "data": {"id": item_id, "is_done": bool(is_done)}}
         except sqlite3.IntegrityError:
-            return {'ok': False, 'error': 'Unable to update item'}
+            return {"ok": False, "error": "Unable to update item."}
+
+    def update_item_text(self, user_id: int, item_id: int, text: str) -> dict:
+        query = """
+            UPDATE items
+            SET text = ?
+            WHERE id = ?
+              AND EXISTS (
+                  SELECT 1 FROM lists
+                  WHERE lists.id = items.list_id AND lists.user_id = ?
+              )
+        """
+        text = text.strip()
+        if not text:
+            return {"ok": False, "error": "Item text cannot be empty."}
+        try:
+            self.execute_query(query, (text, item_id, user_id))
+            return {"ok": True, "data": {"id": item_id, "text": text}}
+        except sqlite3.IntegrityError:
+            return {"ok": False, "error": "Unable to update item text."}
 
     def delete_item(self, user_id: int, item_id: int) -> dict:
         query = """
             DELETE FROM items
-            WHERE id=?
+            WHERE id = ?
               AND EXISTS (
                   SELECT 1 FROM lists
-                  WHERE lists.id=items.list_id AND lists.user_id=?
+                  WHERE lists.id = items.list_id AND lists.user_id = ?
               )
         """
         try:
             self.execute_query(query, (item_id, user_id))
-            return {'ok': True, 'data': None}
+            return {"ok": True, "data": None}
         except Exception:
-            return {'ok': False, 'error': 'Unable to delete item'}
-
+            return {"ok": False, "error": "Unable to delete item."}
