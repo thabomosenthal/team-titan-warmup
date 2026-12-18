@@ -27,8 +27,9 @@ env/
 # OS & editor clutter
 .DS_Store
 Thumbs.db
-.vscode
+.vscode/
+*.log
 
 
-# 
+# Local AI agent configs
 .agents/
