@@ -1,9 +1,10 @@
+import sqlite3
+
+# import tempfile   # imported but unused
+# from pathlib import Path    # imported but unused
 from src.db.database_manager import DatabaseManager
 from src.utils.security import hash_password, verify_password
 
-from pathlib import Path
-import sqlite3
-import tempfile
 
 class Database(DatabaseManager):
     def __init__(self, *args):
