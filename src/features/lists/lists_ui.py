@@ -1,6 +1,6 @@
 import streamlit as st
-from src.features.items.item_service import get_items
 
+from src.features.items.item_service import get_items
 from src.features.lists.list_service import create_list, get_lists
 
 
