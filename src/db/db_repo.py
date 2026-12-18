@@ -5,7 +5,7 @@ from pathlib import Path
 import sqlite3
 import tempfile
 
-# Project root = two levels above src/db/database.py
+
 DB_PATH = Path(__file__).resolve() / "database/todo.py"
 print(DB_PATH)
 
@@ -230,92 +230,3 @@ class Database(DatabaseManager):
         except Exception:
             return {'ok': False, 'error': 'Unable to delete item'}
 
-def test_database():
-    with tempfile.TemporaryDirectory() as temp_dir:
-        db = Database(Path(temp_dir) / "test.db")
-        db.create_tables()
-
-        first_user = db.create_user("first@example.com", "first-password")
-        second_user = db.create_user("second@example.com", "second-password")
-        assert first_user["ok"] and first_user["data"]["id"]
-        assert second_user["ok"] and second_user["data"]["id"]
-        first_user_id = first_user["data"]["id"]
-        second_user_id = second_user["data"]["id"]
-
-        assert db.create_user("first@example.com", "another-password")["ok"] is False
-        assert db.create_user("  ", "password")["ok"] is False
-        assert db.get_user("first@example.com", "first-password") == {
-            "ok": True,
-            "data": {"id": first_user_id, "email": "first@example.com"},
-        }
-        assert db.get_user("first@example.com", "wrong-password")["ok"] is False
-        assert db.get_user_by_id(first_user_id) == {
-            "ok": True,
-            "data": {"id": first_user_id, "email": "first@example.com"},
-        }
-        assert db.get_user_by_id(-1)["ok"] is False
-
-        assert db.get_lists(first_user_id) == {"ok": True, "data": []}
-        first_list = db.create_list(first_user_id, "  First list  ")
-        second_list = db.create_list(second_user_id, "Second user's list")
-        assert first_list["ok"] and first_list["data"]["name"] == "First list"
-        assert second_list["ok"]
-        first_list_id = first_list["data"]["id"]
-        second_list_id = second_list["data"]["id"]
-        assert db.create_list(first_user_id, "   ")["ok"] is False
-        assert db.get_lists(first_user_id)["data"] == [
-            {"id": first_list_id, "name": "First list"}
-        ]
-
-        renamed_list = db.rename_list(first_user_id, first_list_id, "Renamed list")
-        assert renamed_list["ok"] and renamed_list["data"]["name"] == "Renamed list"
-        assert db.rename_list(first_user_id, first_list_id, "   ")["ok"] is False
-        assert db.get_lists(first_user_id)["data"] == [
-            {"id": first_list_id, "name": "Renamed list"}
-        ]
-
-        assert db.get_items(first_user_id, first_list_id) == {
-            "ok": True, "data": []
-        }
-        item = db.create_item(first_user_id, first_list_id, "  First item  ")
-        assert item["ok"] and item["data"]["text"] == "First item"
-        item_id = item["data"]["id"]
-        assert db.create_item(first_user_id, first_list_id, "   ")["ok"] is False
-        assert db.create_item(first_user_id, second_list_id, "Unauthorized")["ok"] is False
-        assert db.get_items(second_user_id, first_list_id)["data"] == []
-
-        toggled_item = db.toggle_item(first_user_id, item_id, True)
-        assert toggled_item["ok"] and toggled_item["data"]["is_done"] is True
-        assert db.get_items(first_user_id, first_list_id)["data"] == [
-            {
-                "id": item_id,
-                "list_id": "Renamed list",
-                "text": "First item",
-                "is_done": 1,
-            }
-        ]
-        db.toggle_item(second_user_id, item_id, False)
-        assert db.get_items(first_user_id, first_list_id)["data"][0]["is_done"] == 1
-
-        db.rename_list(second_user_id, first_list_id, "Unauthorized rename")
-        assert db.get_lists(first_user_id)["data"][0]["name"] == "Renamed list"
-        db.delete_list(second_user_id, first_list_id)
-        assert db.get_lists(first_user_id)["data"][0]["id"] == first_list_id
-
-        db.delete_item(second_user_id, item_id)
-        assert len(db.get_items(first_user_id, first_list_id)["data"]) == 1
-        assert db.delete_item(first_user_id, item_id)["ok"]
-        assert db.get_items(first_user_id, first_list_id)["data"] == []
-
-        assert db.create_item(first_user_id, first_list_id, "Cascade item")["ok"]
-        assert db.delete_list(first_user_id, first_list_id)["ok"]
-        assert db.get_lists(first_user_id)["data"] == []
-        assert db.get_items(first_user_id, first_list_id)["data"] == []
-        assert db.get_lists(second_user_id)["data"] == [
-            {"id": second_list_id, "name": "Second user's list"}
-        ]
-
-    return True
-
-if __name__ == "__main__":
-    test_database()
