@@ -47,43 +47,19 @@ def clear_login() -> None:
     """Clear user session state and remove the session token from URL query params."""
     st.session_state.user = None
     st.session_state.active_list_id = None
-    st.query_params.clear()
+    st.query_params.pop("session", None)
 
 
 def init_session_state() -> None:
     """Initialize session keys and restore user login across browser refreshes."""
-    if "active_list_id" not in st.session_state:
-        st.session_state.active_list_id = None
-    if "user" not in st.session_state:
-        st.session_state.user = None
-
-    # TODO: Remove mock_lists and mock_items once backend services are wired in
-    if "mock_lists" not in st.session_state:
-        st.session_state.mock_lists = [
-            {"id": 1, "name": "Groceries"},
-            {"id": 2, "name": "Sprint Tasks"},
-        ]
-    if "mock_items" not in st.session_state:
-        st.session_state.mock_items = [
-            {"id": 101, "list_id": 1, "text": "Milk & Eggs", "is_done": False},
-            {"id": 102, "list_id": 1, "text": "Bread", "is_done": True},
-            {
-                "id": 103,
-                "list_id": 2,
-                "text": "Review backend PR",
-                "is_done": False,
-            },
-        ]
+    st.session_state.setdefault("active_list_id", None)
+    st.session_state.setdefault("user", None)
 
     # Restore user from signed URL token after a browser refresh
     if st.session_state.user is None and "session" in st.query_params:
         user_id = _verify_token(st.query_params["session"])
-        if user_id is not None:
-            res = get_user_by_id(user_id)
-            if res["ok"]:
-                st.session_state.user = res["data"]
-            else:
-                st.query_params.clear()
-
+        res = get_user_by_id(user_id) if user_id is not None else {"ok": False}
+        if res["ok"]:
+            st.session_state.user = res["data"]
         else:
-            st.query_params.clear()
+            st.query_params.pop("session", None)
